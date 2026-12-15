@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-vessel-actor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.vesselactorontology.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-vessel-actor")
+  (:iri-base "https://itonami.cloud/ns/vessel-actor-ontology#")
+
+  (class :vessel-actor-ontology/ActorIdentity
+    (:extends [:kotoba/Resource])
+    (:implements [:vessel-actor-ontology/DomainGovernedArtifact])
+    (:primary-key :vessel-actor-ontology/entityId)
+    (:required [:vessel-actor-ontology/entityId :vessel-actor-ontology/didValue :vessel-actor-ontology/pdsEndpoint :vessel-actor-ontology/appViewEndpoint :vessel-actor-ontology/isDeclared :vessel-actor-ontology/lastResolvedAt])
+    (:invariant "Every KotobaPlanningCell must have isPureBoundary=true; no cell may emit side effects or listen on a port.")
+    (:meaning "Pure computation boundary that returns plans as data and performs no effect"))
+
+  (class :vessel-actor-ontology/PipelineManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:vessel-actor-ontology/DomainGovernedArtifact])
+    (:primary-key :vessel-actor-ontology/entityId)
+    (:required [:vessel-actor-ontology/entityId :vessel-actor-ontology/manifestVersion :vessel-actor-ontology/totalPipelineCount :vessel-actor-ontology/xrpcPipelineCount :vessel-actor-ontology/cronPipelineCount :vessel-actor-ontology/subscribeReposPipelineCount :vessel-actor-ontology/subActorPathCount])
+    (:invariant "ActorIdentity.isDeclared must be true; the identity declares but never serves, distinguishing vessel-actor from the vessel app.")
+    (:meaning "Governed actor definition anchored by a did:web identity document"))
+
+  (class :vessel-actor-ontology/KotobaPlanningCell
+    (:extends [:kotoba/Resource])
+    (:implements [:vessel-actor-ontology/DomainGovernedArtifact])
+    (:primary-key :vessel-actor-ontology/entityId)
+    (:required [:vessel-actor-ontology/entityId :vessel-actor-ontology/cellIndex :vessel-actor-ontology/attestationGateCount :vessel-actor-ontology/emitsPutRecord :vessel-actor-ontology/isPureBoundary :vessel-actor-ontology/lastEvaluatedAt])
+    (:invariant "PipelineManifest.totalPipelineCount must equal xrpcPipelineCount + cronPipelineCount + subscribeReposPipelineCount.")
+    (:meaning "Authoritative registry of all 16 pipelines declared in actor-manifest.jsonld"))
+
+  (class :vessel-actor-ontology/AttestationGate
+    (:extends [:kotoba/Resource])
+    (:implements [:vessel-actor-ontology/DomainGovernedArtifact])
+    (:primary-key :vessel-actor-ontology/entityId)
+    (:required [:vessel-actor-ontology/entityId :vessel-actor-ontology/gateName :vessel-actor-ontology/isMandatory :vessel-actor-ontology/verificationMethod :vessel-actor-ontology/lastVerifiedAt])
+    (:invariant "Every KotobaPlanningCell must reference exactly 7 AttestationGate instances via cellGatedByAttestation; all gates must have isMandatory=true")
+    (:meaning "Ordered chain of 7 attestations gating each planning cell"))
+
+  (class :vessel-actor-ontology/StorageProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:vessel-actor-ontology/DomainGovernedArtifact])
+    (:primary-key :vessel-actor-ontology/entityId)
+    (:required [:vessel-actor-ontology/entityId :vessel-actor-ontology/profileKind :vessel-actor-ontology/isAppendOnly :vessel-actor-ontology/usesLocalDataScript :vessel-actor-ontology/kotobaseHead :vessel-actor-ontology/lastSyncedAt])
+    (:invariant "StorageProfile.isAppendOnly must be true and usesLocalDataScript must be true; kotobaseHead must be non-empty.")
+    (:meaning "Local DataScript query storage with append-only semantics and kotobase head tracking"))
+
+  (class :vessel-actor-ontology/DependencyFloor
+    (:extends [:kotoba/Resource])
+    (:implements [:vessel-actor-ontology/DomainGovernedArtifact])
+    (:primary-key :vessel-actor-ontology/entityId)
+    (:required [:vessel-actor-ontology/entityId :vessel-actor-ontology/groupId :vessel-actor-ontology/artifactId :vessel-actor-ontology/pinnedSha :vessel-actor-ontology/isExplicitFloor :vessel-actor-ontology/lastResolvedAt])
+    (:invariant "DependencyFloor.isExplicitFloor must be true; pinnedSha must be a valid 40-character git SHA.")
+    (:meaning "Version pin preventing silent drift from sibling repositories via tools.deps newest-sha resolution"))
+
+  (relation :vessel-actor-ontology/identityDeclaresManifest
+    (:from :vessel-actor-ontology/ActorIdentity)
+    (:to :vessel-actor-ontology/PipelineManifest)
+    (:foreign-key :vessel-actor-ontology/entityId))
+
+  (relation :vessel-actor-ontology/manifestContainsCell
+    (:from :vessel-actor-ontology/PipelineManifest)
+    (:to :vessel-actor-ontology/KotobaPlanningCell)
+    (:foreign-key :vessel-actor-ontology/entityId))
+
+  (relation :vessel-actor-ontology/cellGatedByAttestation
+    (:from :vessel-actor-ontology/KotobaPlanningCell)
+    (:to :vessel-actor-ontology/AttestationGate)
+    (:foreign-key :vessel-actor-ontology/entityId))
+
+  (relation :vessel-actor-ontology/manifestBoundToStorage
+    (:from :vessel-actor-ontology/PipelineManifest)
+    (:to :vessel-actor-ontology/StorageProfile)
+    (:foreign-key :vessel-actor-ontology/entityId))
+
+  (relation :vessel-actor-ontology/identityPinsDependency
+    (:from :vessel-actor-ontology/ActorIdentity)
+    (:to :vessel-actor-ontology/DependencyFloor)
+    (:foreign-key :vessel-actor-ontology/entityId))
+
+  (action :vessel-actor-ontology/resolve-actor-identity
+    (:target :vessel-actor-ontology/ActorIdentity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-resolves the DID document endpoints and updates lastResolvedAt, verifying the actor remains a declaration rather than a running service."))
+
+  (action :vessel-actor-ontology/validate-pipeline-count
+    (:target :vessel-actor-ontology/PipelineManifest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Checks that the declared pipeline counts (12 xrpc, 2 cron, 2 subscribeRepos) sum to the totalPipelineCount of 16 and flags any drift."))
+
+  (action :vessel-actor-ontology/evaluate-cell-purity
+    (:target :vessel-actor-ontology/KotobaPlanningCell)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verifies that the cell remains a pure boundary computation with no side effects and updates isPureBoundary and lastEvaluatedAt."))
+
+  (action :vessel-actor-ontology/verify-attestation-chain
+    (:target :vessel-actor-ontology/AttestationGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs the verification method against the current attestation state and updates lastVerifiedAt and isMandatory if the gate has been revoked."))
+
+  (action :vessel-actor-ontology/sync-storage-profile
+    (:target :vessel-actor-ontology/StorageProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Synchronizes the kotobase head reference and confirms append-only integrity, updating lastSyncedAt."))
+
+  (action :vessel-actor-ontology/pin-dependency-floor
+    (:target :vessel-actor-ontology/DependencyFloor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-resolves the pinned git SHA for the dependency and updates lastResolvedAt, ensuring the explicit floor has not drifted."))
+
+)
