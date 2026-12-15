@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vessel-actor-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiVesselActor",
+  "ontologySha256": "ad3185ad6423251dab520ec35b58f88e0e03c1c85263233e811fa769019c061c",
+  "ontologyMetadataSha256": "d6ca392c3dccc90a33c100fad297d666ddd3f63b26d9f719e6241fd16d251276",
+  "sdkTreeSha256": "9ba86250ae583cda55bbdde02e56bb32c8106f439429fff32079c497567700a2",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "48d243a5932e56c069af95737734f0633e8bf50514765637f3b9e0809f3ef837"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "0cb606debbad08230d45559bc6fbb13fbb8e46d87288b5c90521ef9b21d5e738"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "51b7049fad2ad1dbed14dee70633e6389402f3514b2b9103f7ebc0af82d80ca9"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateCellPurity.ts",
+      "sha256": "d6e3e2c330f03a777841ce962726ef48ac432cd79834665bd27eea7a7719b6ca"
+    },
+    {
+      "path": "sdk/ontology/actions/pinDependencyFloor.ts",
+      "sha256": "3eef63fada3edcafd700955c94f38f7aeafafdbd7abdae6e71c3d4d06165f78c"
+    },
+    {
+      "path": "sdk/ontology/actions/resolveActorIdentity.ts",
+      "sha256": "5c1ccdbac8fa8c39c4a2baec5547a9b3191d82788ceb4e9cd1a55a960bacbab6"
+    },
+    {
+      "path": "sdk/ontology/actions/syncStorageProfile.ts",
+      "sha256": "9a9116a1fb509f3c1d59f0e8da01ee618c792e31f2066e88a733ce0e02947f0e"
+    },
+    {
+      "path": "sdk/ontology/actions/validatePipelineCount.ts",
+      "sha256": "f957f582b49123ea73abc5d23e8252fcf2c2628f069d2fddf0c90fddc0089971"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyAttestationChain.ts",
+      "sha256": "a20e486119d38a6fd329d1d65709930bfc42fb6785ba21fe38b950de44dad1f4"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "5d13fcd11d0ead3010d78b60ef8676be483c47e98eab00141e04c748c0029b16"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "861074a1263dae0151134f56a02c867f31b16d4e6fe852c682d8aad652aaf102"
+    },
+    {
+      "path": "sdk/ontology/objects/ActorIdentity.ts",
+      "sha256": "e435e6bd7c0bba440fcfcd585ff5ddcc079dd92de5f4db6c9fb3f52fc0d97703"
+    },
+    {
+      "path": "sdk/ontology/objects/AttestationGate.ts",
+      "sha256": "f4f1216f77d8c00dff342799736fa14c49287b852fcf18af31c4b53493167f26"
+    },
+    {
+      "path": "sdk/ontology/objects/DependencyFloor.ts",
+      "sha256": "c6cd19573f1ab70142511b2bdee8437e298848b93a9416cb181123d81831057c"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaPlanningCell.ts",
+      "sha256": "c04d1cc3308ba0d7be946fc05744343570959cf9e4264a51bd58726ad1b6c3c0"
+    },
+    {
+      "path": "sdk/ontology/objects/PipelineManifest.ts",
+      "sha256": "8708c15c72a4cdcd1155f7daebf11fdd46156bd0fb90b77fa02c122464d16ac3"
+    },
+    {
+      "path": "sdk/ontology/objects/StorageProfile.ts",
+      "sha256": "bb41ebd852624ff94125a7cb01c9858a7d387f0021ddf5c19c175bebfd358124"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
