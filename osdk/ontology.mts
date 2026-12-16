@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-vessel-actor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objActorIdentity = defineObject({
   apiName: "ActorIdentity",
   displayName: "Actor Identity",
   pluralDisplayName: "Actor Identitys",
-  description: "The DID-based identity document that anchors the vessel-actor as a governed actor definition rather than a running service.",
+  description: "The DID-based identity document that anchors the vessel-actor as a governed declaration entity, not a running service.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -93,12 +137,15 @@ export const objActorIdentity = defineObject({
     didValue: str(),
     pdsEndpoint: str(),
     appViewEndpoint: str(),
-    isDeclared: bool(),
-    lastResolvedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isDeclarative: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +155,7 @@ export const objPipelineManifest = defineObject({
   apiName: "PipelineManifest",
   displayName: "Pipeline Manifest",
   pluralDisplayName: "Pipeline Manifests",
-  description: "The actor-manifest.jsonld declaration of 16 pipelines including xrpc, cron, and subscribeRepos variants.",
+  description: "The actor-manifest.jsonld declaration of 16 pipelines (xrpc, cron, subscribeRepos) and 7 path-based sub-actors.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -118,83 +165,15 @@ export const objPipelineManifest = defineObject({
     totalPipelineCount: int(),
     xrpcPipelineCount: int(),
     cronPipelineCount: int(),
-    subscribeReposPipelineCount: int(),
-    subActorPathCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotobaPlanningCell = defineObject({
-  apiName: "KotobaPlanningCell",
-  displayName: "Kotoba Planning Cell",
-  pluralDisplayName: "Kotoba Planning Cells",
-  description: "A single cell within the murakumo.kotoba boundary that computes a plan and returns it as data without performing effects.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    cellIndex: int(),
-    attestationGateCount: int(),
-    emitsPutRecord: bool(),
-    isPureBoundary: bool(),
-    lastEvaluatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAttestationGate = defineObject({
-  apiName: "AttestationGate",
-  displayName: "Attestation Gate",
-  pluralDisplayName: "Attestation Gates",
-  description: "A single attestation requirement that gates entry into a Kotoba planning cell.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    gateName: str(),
-    isMandatory: bool(),
-    verificationMethod: str(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objStorageProfile = defineObject({
-  apiName: "StorageProfile",
-  displayName: "Storage Profile",
-  pluralDisplayName: "Storage Profiles",
-  description: "The storage-profile.edn declaration specifying the local DataScript query, append-only, kotobase head storage strategy.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    profileKind: str(),
-    isAppendOnly: bool(),
-    usesLocalDataScript: bool(),
-    kotobaseHead: str(),
-    lastSyncedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    subscribeReposCount: int(),
+    subActorCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,7 +183,7 @@ export const objDependencyFloor = defineObject({
   apiName: "DependencyFloor",
   displayName: "Dependency Floor",
   pluralDisplayName: "Dependency Floors",
-  description: "An explicit dependency floor pin in deps.edn that prevents silent version drift from sibling repositories.",
+  description: "An explicit pinned dependency floor in deps.edn that prevents silent version drift from sibling repositories.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -213,25 +192,107 @@ export const objDependencyFloor = defineObject({
     groupId: str(),
     artifactId: str(),
     pinnedSha: str(),
-    isExplicitFloor: bool(),
-    lastResolvedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isFloorActive: bool(),
+    pinnedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkIdentityDeclaresManifest = defineLink({
-  apiName: "identityDeclaresManifest",
+export const objAttestationGate = defineObject({
+  apiName: "AttestationGate",
+  displayName: "Attestation Gate",
+  pluralDisplayName: "Attestation Gates",
+  description: "A gate requiring 7 attestations before a Kotoba planning cell may emit a put-record plan.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    requiredAttestationCount: int(),
+    currentAttestationCount: int(),
+    isGateOpen: bool(),
+    lastVerifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotobaPlanningCell = defineObject({
+  apiName: "KotobaPlanningCell",
+  displayName: "Kotoba Planning Cell",
+  pluralDisplayName: "Kotoba Planning Cells",
+  description: "A pure-computational cell within the murakumo.kotoba boundary that emits an :mst/put-record plan without performing effects.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    cellIndex: int(),
+    emitsPutRecord: bool(),
+    isPure: bool(),
+    planOutputType: str(),
+    lastEvaluatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objStorageProfile = defineObject({
+  apiName: "StorageProfile",
+  displayName: "Storage Profile",
+  pluralDisplayName: "Storage Profiles",
+  description: "The storage-profile.edn declaration specifying the kotoba local-agent kagi-chunks storage backend.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    profileName: str(),
+    chunkSizeBytes: int(),
+    isLocalAgent: bool(),
+    syncedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkActorIdentityDeclaresManifest = defineLink({
+  apiName: "actorIdentityDeclaresManifest",
   one: {
     object: objActorIdentity,
     metadata: {
-      apiName: "manifests",
-      displayName: "manifests",
-      pluralDisplayName: "manifests",
+      apiName: "declaredManifests",
+      displayName: "declaredManifests",
+      pluralDisplayName: "declaredManifests",
       visibility: "NORMAL",
     },
   },
@@ -247,42 +308,10 @@ export const linkIdentityDeclaresManifest = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkManifestContainsCell = defineLink({
-  apiName: "manifestContainsCell",
+export const linkManifestGatesCell = defineLink({
+  apiName: "manifestGatesCell",
   one: {
     object: objPipelineManifest,
-    metadata: {
-      apiName: "cells",
-      displayName: "cells",
-      pluralDisplayName: "cells",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKotobaPlanningCell,
-    metadata: {
-      apiName: "containingManifest",
-      displayName: "containingManifest",
-      pluralDisplayName: "containingManifest",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkCellGatedByAttestation = defineLink({
-  apiName: "cellGatedByAttestation",
-  one: {
-    object: objKotobaPlanningCell,
-    metadata: {
-      apiName: "gatingAttestations",
-      displayName: "gatingAttestations",
-      pluralDisplayName: "gatingAttestations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAttestationGate,
     metadata: {
       apiName: "gatedCells",
       displayName: "gatedCells",
@@ -290,13 +319,68 @@ export const linkCellGatedByAttestation = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objKotobaPlanningCell,
+    metadata: {
+      apiName: "gatingManifest",
+      displayName: "gatingManifest",
+      pluralDisplayName: "gatingManifest",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkManifestBoundToStorage = defineLink({
-  apiName: "manifestBoundToStorage",
+export const linkCellRequiresAttestation = defineLink({
+  apiName: "cellRequiresAttestation",
+  one: {
+    object: objKotobaPlanningCell,
+    metadata: {
+      apiName: "requiredGates",
+      displayName: "requiredGates",
+      pluralDisplayName: "requiredGates",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAttestationGate,
+    metadata: {
+      apiName: "gatingCell",
+      displayName: "gatingCell",
+      pluralDisplayName: "gatingCell",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkManifestPinsDependency = defineLink({
+  apiName: "manifestPinsDependency",
   one: {
     object: objPipelineManifest,
+    metadata: {
+      apiName: "pinnedFloors",
+      displayName: "pinnedFloors",
+      pluralDisplayName: "pinnedFloors",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDependencyFloor,
+    metadata: {
+      apiName: "pinningManifest",
+      displayName: "pinningManifest",
+      pluralDisplayName: "pinningManifest",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkIdentityUsesStorage = defineLink({
+  apiName: "identityUsesStorage",
+  one: {
+    object: objActorIdentity,
     metadata: {
       apiName: "storageProfiles",
       displayName: "storageProfiles",
@@ -307,43 +391,66 @@ export const linkManifestBoundToStorage = defineLink({
   toMany: {
     object: objStorageProfile,
     metadata: {
-      apiName: "boundManifest",
-      displayName: "boundManifest",
-      pluralDisplayName: "boundManifest",
+      apiName: "usingIdentity",
+      displayName: "usingIdentity",
+      pluralDisplayName: "usingIdentity",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkIdentityPinsDependency = defineLink({
-  apiName: "identityPinsDependency",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "vesselActorOntologyToRepositoryAnchor",
   one: {
-    object: objActorIdentity,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "dependencyFloors",
-      displayName: "dependencyFloors",
-      pluralDisplayName: "dependencyFloors",
+      apiName: "vesselActorOntologyGovernedRecords",
+      displayName: "vesselActorOntologyGovernedRecords",
+      pluralDisplayName: "vesselActorOntologyGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDependencyFloor,
+    object: objActorIdentity,
     metadata: {
-      apiName: "pinningIdentity",
-      displayName: "pinningIdentity",
-      pluralDisplayName: "pinningIdentity",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "vesselActorOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "vesselActorOntologyDomainItems",
+      displayName: "vesselActorOntologyDomainItems",
+      pluralDisplayName: "vesselActorOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorIdentity,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionResolveActorIdentity = defineCreateObjectAction({
   objectType: objActorIdentity,
   apiName: "resolve-actor-identity",
   displayName: "Resolve Actor Identity",
-  description: "Re-resolves the DID document endpoints and updates lastResolvedAt, verifying the actor remains a declaration rather than a running service.",
+  description: "Resolves and validates the did:web identity document, confirming PDS and AppView endpoint reachability.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -362,7 +469,7 @@ export const actionValidatePipelineCount = defineCreateObjectAction({
   objectType: objPipelineManifest,
   apiName: "validate-pipeline-count",
   displayName: "Validate Pipeline Count",
-  description: "Checks that the declared pipeline counts (12 xrpc, 2 cron, 2 subscribeRepos) sum to the totalPipelineCount of 16 and flags any drift.",
+  description: "Verifies that the manifest declares exactly 16 pipelines (12 xrpc, 2 cron, 2 subscribeRepos) and 7 sub-actors.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -377,17 +484,17 @@ export const actionValidatePipelineCount = defineCreateObjectAction({
   },
 });
 
-export const actionEvaluateCellPurity = defineCreateObjectAction({
-  objectType: objKotobaPlanningCell,
-  apiName: "evaluate-cell-purity",
-  displayName: "Evaluate Cell Purity",
-  description: "Verifies that the cell remains a pure boundary computation with no side effects and updates isPureBoundary and lastEvaluatedAt.",
+export const actionPinDependencyFloor = defineCreateObjectAction({
+  objectType: objDependencyFloor,
+  apiName: "pin-dependency-floor",
+  displayName: "Pin Dependency Floor",
+  description: "Pins an explicit git SHA or version tag as a dependency floor to prevent silent version drift.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    cellIndex: reqInt(),
-    attestationGateCount: reqInt(),
-    emitsPutRecord: reqBool(),
+    groupId: reqStr(),
+    artifactId: reqStr(),
+    pinnedSha: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +507,32 @@ export const actionVerifyAttestationChain = defineCreateObjectAction({
   objectType: objAttestationGate,
   apiName: "verify-attestation-chain",
   displayName: "Verify Attestation Chain",
-  description: "Runs the verification method against the current attestation state and updates lastVerifiedAt and isMandatory if the gate has been revoked.",
+  description: "Walks the full attestation chain and confirms all 7 required attestations are satisfied.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    gateName: reqStr(),
-    isMandatory: reqBool(),
-    verificationMethod: reqStr(),
+    requiredAttestationCount: reqInt(),
+    currentAttestationCount: reqInt(),
+    isGateOpen: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEvaluateCellPurity = defineCreateObjectAction({
+  objectType: objKotobaPlanningCell,
+  apiName: "evaluate-cell-purity",
+  displayName: "Evaluate Cell Purity",
+  description: "Runs a static analysis pass to confirm the cell is pure — no effects, only plan emission.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cellIndex: reqInt(),
+    emitsPutRecord: reqBool(),
+    isPure: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,32 +545,13 @@ export const actionSyncStorageProfile = defineCreateObjectAction({
   objectType: objStorageProfile,
   apiName: "sync-storage-profile",
   displayName: "Sync Storage Profile",
-  description: "Synchronizes the kotobase head reference and confirms append-only integrity, updating lastSyncedAt.",
+  description: "Synchronizes the storage-profile.edn declaration with the active local-agent kagi-chunks backend.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    profileKind: reqStr(),
-    isAppendOnly: reqBool(),
-    usesLocalDataScript: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPinDependencyFloor = defineCreateObjectAction({
-  objectType: objDependencyFloor,
-  apiName: "pin-dependency-floor",
-  displayName: "Pin Dependency Floor",
-  description: "Re-resolves the pinned git SHA for the dependency and updates lastResolvedAt, ensuring the explicit floor has not drifted.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    groupId: reqStr(),
-    artifactId: reqStr(),
-    pinnedSha: reqStr(),
+    profileName: reqStr(),
+    chunkSizeBytes: reqInt(),
+    isLocalAgent: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

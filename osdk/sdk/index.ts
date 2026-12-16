@@ -15,7 +15,9 @@ export {
   ActorIdentity,
   AttestationGate,
   DependencyFloor,
+  RepositoryAnchor,
   KotobaPlanningCell,
+  SekaiShushuDomain,
   PipelineManifest,
   StorageProfile,
 } from './ontology/objects.js';

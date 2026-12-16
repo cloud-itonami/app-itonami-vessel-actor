@@ -18,7 +18,7 @@ import type {
 
 export namespace KotobaPlanningCell {
   export type PropertyKeys =
-    | 'attestationGateCount'
+    | 'canonicalTargetId'
     | 'cellIndex'
     | 'createdAt'
     | 'egressPermitted'
@@ -26,23 +26,26 @@ export namespace KotobaPlanningCell {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPureBoundary'
+    | 'isPure'
     | 'lastEvaluatedAt'
+    | 'ontologyVerificationState'
+    | 'planOutputType'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly containingManifest: $SingleLinkAccessor<PipelineManifest>;
-    readonly gatingAttestations: AttestationGate.ObjectSet;
+    readonly gatingManifest: $SingleLinkAccessor<PipelineManifest>;
+    readonly requiredGates: AttestationGate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationGateCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly attestationGateCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +91,33 @@ export namespace KotobaPlanningCell {
     /**
      *   property status: active
      *
-     *   display name: 'IsPureBoundary'
+     *   display name: 'IsPure'
      */
-    readonly isPureBoundary: $PropType['boolean'] | undefined;
+    readonly isPure: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'LastEvaluatedAt'
      */
     readonly lastEvaluatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PlanOutputType'
+     */
+    readonly planOutputType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface KotobaPlanningCell extends $ObjectTypeDefinition {
     strictProps: KotobaPlanningCell.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaPlanningCell';
-    description: 'A single cell within the murakumo.kotoba boundary that computes a plan and returns it as data without performing effects.';
+    description: 'A pure-computational cell within the murakumo.kotoba boundary that emits an :mst/put-record plan without performing effects.';
     displayName: 'Kotoba Planning Cell';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface KotobaPlanningCell extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      containingManifest: $ObjectMetadata.Link<PipelineManifest, false>;
-      gatingAttestations: $ObjectMetadata.Link<AttestationGate, true>;
+      gatingManifest: $ObjectMetadata.Link<PipelineManifest, false>;
+      requiredGates: $ObjectMetadata.Link<AttestationGate, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +185,9 @@ export interface KotobaPlanningCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationGateCount'
+       *   display name: 'CanonicalTargetId'
        */
-      attestationGateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +233,33 @@ export interface KotobaPlanningCell extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPureBoundary'
+       *   display name: 'IsPure'
        */
-      isPureBoundary: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPure: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'LastEvaluatedAt'
        */
       lastEvaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PlanOutputType'
+       */
+      planOutputType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

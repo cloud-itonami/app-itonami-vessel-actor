@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PipelineManifest } from './PipelineManifest.js';
+import type { ActorIdentity } from './ActorIdentity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,38 @@ import type {
 
 export namespace StorageProfile {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'chunkSizeBytes'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAppendOnly'
-    | 'kotobaseHead'
-    | 'lastSyncedAt'
-    | 'profileKind'
+    | 'isLocalAgent'
+    | 'ontologyVerificationState'
+    | 'profileName'
+    | 'repositoryAnchorId'
+    | 'syncedAt'
     | 'updatedAt'
-    | 'usesLocalDataScript'
     | 'validationDigest';
 
   export interface Links {
-    readonly boundManifest: $SingleLinkAccessor<PipelineManifest>;
+    readonly usingIdentity: $SingleLinkAccessor<ActorIdentity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChunkSizeBytes'
+     */
+    readonly chunkSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -68,39 +82,39 @@ export namespace StorageProfile {
     /**
      *   property status: active
      *
-     *   display name: 'IsAppendOnly'
+     *   display name: 'IsLocalAgent'
      */
-    readonly isAppendOnly: $PropType['boolean'] | undefined;
+    readonly isLocalAgent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'KotobaseHead'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly kotobaseHead: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'ProfileName'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly profileName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProfileKind'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly profileKind: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncedAt'
+     */
+    readonly syncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UsesLocalDataScript'
-     */
-    readonly usesLocalDataScript: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface StorageProfile extends $ObjectTypeDefinition {
     strictProps: StorageProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StorageProfile';
-    description: 'The storage-profile.edn declaration specifying the local DataScript query, append-only, kotobase head storage strategy.';
+    description: 'The storage-profile.edn declaration specifying the kotoba local-agent kagi-chunks storage backend.';
     displayName: 'Storage Profile';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,30 @@ export interface StorageProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      boundManifest: $ObjectMetadata.Link<PipelineManifest, false>;
+      usingIdentity: $ObjectMetadata.Link<ActorIdentity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChunkSizeBytes'
+       */
+      chunkSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,39 +217,39 @@ export interface StorageProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAppendOnly'
+       *   display name: 'IsLocalAgent'
        */
-      isAppendOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLocalAgent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'KotobaseHead'
+       *   display name: 'OntologyVerificationState'
        */
-      kotobaseHead: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'ProfileName'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      profileName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProfileKind'
+       *   display name: 'RepositoryAnchorId'
        */
-      profileKind: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncedAt'
+       */
+      syncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UsesLocalDataScript'
-       */
-      usesLocalDataScript: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

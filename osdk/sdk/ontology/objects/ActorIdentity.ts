@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PipelineManifest } from './PipelineManifest.js';
-import type { DependencyFloor } from './DependencyFloor.js';
+import type { StorageProfile } from './StorageProfile.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +21,26 @@ import type {
 export namespace ActorIdentity {
   export type PropertyKeys =
     | 'appViewEndpoint'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'didValue'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDeclared'
-    | 'lastResolvedAt'
+    | 'isDeclarative'
+    | 'ontologyVerificationState'
     | 'pdsEndpoint'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly dependencyFloors: DependencyFloor.ObjectSet;
-    readonly manifests: PipelineManifest.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly declaredManifests: PipelineManifest.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly storageProfiles: StorageProfile.ObjectSet;
   }
 
   export interface Props {
@@ -43,6 +50,12 @@ export namespace ActorIdentity {
      *   display name: 'AppViewEndpoint'
      */
     readonly appViewEndpoint: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +95,33 @@ export namespace ActorIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'IsDeclared'
+     *   display name: 'IsDeclarative'
      */
-    readonly isDeclared: $PropType['boolean'] | undefined;
+    readonly isDeclarative: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastResolvedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastResolvedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PdsEndpoint'
      */
     readonly pdsEndpoint: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +164,7 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
     strictProps: ActorIdentity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorIdentity';
-    description: 'The DID-based identity document that anchors the vessel-actor as a governed actor definition rather than a running service.';
+    description: 'The DID-based identity document that anchors the vessel-actor as a governed declaration entity, not a running service.';
     displayName: 'Actor Identity';
     icon: {
       type: 'blueprint';
@@ -148,14 +173,16 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dependencyFloors: $ObjectMetadata.Link<DependencyFloor, true>;
-      manifests: $ObjectMetadata.Link<PipelineManifest, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      declaredManifests: $ObjectMetadata.Link<PipelineManifest, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      storageProfiles: $ObjectMetadata.Link<StorageProfile, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,6 +194,12 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
        *   display name: 'AppViewEndpoint'
        */
       appViewEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +239,33 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDeclared'
+       *   display name: 'IsDeclarative'
        */
-      isDeclared: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isDeclarative: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastResolvedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastResolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PdsEndpoint'
        */
       pdsEndpoint: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
