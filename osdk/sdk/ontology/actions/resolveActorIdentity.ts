@@ -17,6 +17,12 @@ export namespace resolveActorIdentity {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,22 +59,34 @@ export namespace resolveActorIdentity {
       nullable: false;
       type: 'string';
     };
-    isDeclared: {
-      displayName: 'IsDeclared';
+    isDeclarative: {
+      displayName: 'IsDeclarative';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastResolvedAt: {
-      displayName: 'LastResolvedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     pdsEndpoint: {
       displayName: 'PdsEndpoint';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +104,12 @@ export namespace resolveActorIdentity {
   };
 
   /**
-   * Re-resolves the DID document endpoints and updates lastResolvedAt, verifying the actor remains a declaration rather than a running service.
+   * Resolves and validates the did:web identity document, confirming PDS and AppView endpoint reachability.
    */
   export interface Params {
     readonly appViewEndpoint: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +123,15 @@ export namespace resolveActorIdentity {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDeclared?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isDeclarative?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastResolvedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly pdsEndpoint: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace resolveActorIdentity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-resolves the DID document endpoints and updates lastResolvedAt, verifying the actor remains a declaration rather than a running service.
+     * Resolves and validates the did:web identity document, confirming PDS and AppView endpoint reachability.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: resolveActorIdentity.Params,
@@ -132,29 +156,32 @@ export namespace resolveActorIdentity {
 }
 
 /**
- * Re-resolves the DID document endpoints and updates lastResolvedAt, verifying the actor remains a declaration rather than a running service.
+ * Resolves and validates the did:web identity document, confirming PDS and AppView endpoint reachability.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} appViewEndpoint
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} didValue
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDeclared]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastResolvedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isDeclarative]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} pdsEndpoint
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface resolveActorIdentity extends ActionDefinition<resolveActorIdentity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'resolveActorIdentity';
-    description: 'Re-resolves the DID document endpoints and updates lastResolvedAt, verifying the actor remains a declaration rather than a running service.';
+    description: 'Resolves and validates the did:web identity document, confirming PDS and AppView endpoint reachability.';
     displayName: 'Resolve Actor Identity';
     modifiedEntities: {
       ActorIdentity: {

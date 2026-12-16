@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateCellPurity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationGateCount: {
-      displayName: 'AttestationGateCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     cellIndex: {
       displayName: 'CellIndex';
@@ -59,10 +59,10 @@ export namespace evaluateCellPurity {
       nullable: false;
       type: 'string';
     };
-    isPureBoundary: {
-      displayName: 'IsPureBoundary';
+    isPure: {
+      displayName: 'IsPure';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
     lastEvaluatedAt: {
@@ -70,6 +70,24 @@ export namespace evaluateCellPurity {
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    planOutputType: {
+      displayName: 'PlanOutputType';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,10 @@ export namespace evaluateCellPurity {
   };
 
   /**
-   * Verifies that the cell remains a pure boundary computation with no side effects and updates isPureBoundary and lastEvaluatedAt.
+   * Runs a static analysis pass to confirm the cell is pure — no effects, only plan emission.
    */
   export interface Params {
-    readonly attestationGateCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly cellIndex: ActionParam.PrimitiveType<'integer'>;
 
@@ -105,9 +123,15 @@ export namespace evaluateCellPurity {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPureBoundary?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPure: ActionParam.PrimitiveType<'boolean'>;
 
     readonly lastEvaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly planOutputType?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace evaluateCellPurity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Verifies that the cell remains a pure boundary computation with no side effects and updates isPureBoundary and lastEvaluatedAt.
+     * Runs a static analysis pass to confirm the cell is pure — no effects, only plan emission.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateCellPurity.Params,
@@ -132,13 +156,13 @@ export namespace evaluateCellPurity {
 }
 
 /**
- * Verifies that the cell remains a pure boundary computation with no side effects and updates isPureBoundary and lastEvaluatedAt.
+ * Runs a static analysis pass to confirm the cell is pure — no effects, only plan emission.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} attestationGateCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"integer">} cellIndex
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -146,15 +170,18 @@ export namespace evaluateCellPurity {
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPureBoundary]
+ * @param {ActionParam.PrimitiveType<"boolean">} isPure
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastEvaluatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [planOutputType]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateCellPurity extends ActionDefinition<evaluateCellPurity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateCellPurity';
-    description: 'Verifies that the cell remains a pure boundary computation with no side effects and updates isPureBoundary and lastEvaluatedAt.';
+    description: 'Runs a static analysis pass to confirm the cell is pure — no effects, only plan emission.';
     displayName: 'Evaluate Cell Purity';
     modifiedEntities: {
       KotobaPlanningCell: {

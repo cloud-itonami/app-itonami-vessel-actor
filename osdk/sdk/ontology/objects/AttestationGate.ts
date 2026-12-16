@@ -17,29 +17,44 @@ import type {
 
 export namespace AttestationGate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentAttestationCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'gateName'
     | 'governanceStatus'
-    | 'isMandatory'
+    | 'isGateOpen'
     | 'lastVerifiedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiredAttestationCount'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verificationMethod';
+    | 'validationDigest';
 
   export interface Links {
-    readonly gatedCells: $SingleLinkAccessor<KotobaPlanningCell>;
+    readonly gatingCell: $SingleLinkAccessor<KotobaPlanningCell>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentAttestationCount'
+     */
+    readonly currentAttestationCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -61,27 +76,39 @@ export namespace AttestationGate {
     /**
      *   property status: active
      *
-     *   display name: 'GateName'
-     */
-    readonly gateName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsMandatory'
+     *   display name: 'IsGateOpen'
      */
-    readonly isMandatory: $PropType['boolean'] | undefined;
+    readonly isGateOpen: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'LastVerifiedAt'
      */
     readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiredAttestationCount'
+     */
+    readonly requiredAttestationCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +121,6 @@ export namespace AttestationGate {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationMethod'
-     */
-    readonly verificationMethod: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface AttestationGate extends $ObjectTypeDefinition {
     strictProps: AttestationGate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AttestationGate';
-    description: 'A single attestation requirement that gates entry into a Kotoba planning cell.';
+    description: 'A gate requiring 7 attestations before a Kotoba planning cell may emit a put-record plan.';
     displayName: 'Attestation Gate';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface AttestationGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatedCells: $ObjectMetadata.Link<KotobaPlanningCell, false>;
+      gatingCell: $ObjectMetadata.Link<KotobaPlanningCell, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,21 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentAttestationCount'
+       */
+      currentAttestationCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,27 +211,39 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateName'
-       */
-      gateName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsMandatory'
+       *   display name: 'IsGateOpen'
        */
-      isMandatory: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isGateOpen: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'LastVerifiedAt'
        */
       lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiredAttestationCount'
+       */
+      requiredAttestationCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +256,6 @@ export interface AttestationGate extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationMethod'
-       */
-      verificationMethod: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AttestationGate';
     status: 'ACTIVE';

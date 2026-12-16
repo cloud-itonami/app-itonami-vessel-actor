@@ -3,7 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActorIdentity } from './ActorIdentity.js';
 import type { KotobaPlanningCell } from './KotobaPlanningCell.js';
-import type { StorageProfile } from './StorageProfile.js';
+import type { DependencyFloor } from './DependencyFloor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +19,7 @@ import type {
 
 export namespace PipelineManifest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'cronPipelineCount'
     | 'egressPermitted'
@@ -26,20 +27,28 @@ export namespace PipelineManifest {
     | 'executionMode'
     | 'governanceStatus'
     | 'manifestVersion'
-    | 'subActorPathCount'
-    | 'subscribeReposPipelineCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'subActorCount'
+    | 'subscribeReposCount'
     | 'totalPipelineCount'
     | 'updatedAt'
     | 'validationDigest'
     | 'xrpcPipelineCount';
 
   export interface Links {
-    readonly cells: KotobaPlanningCell.ObjectSet;
     readonly declaringIdentity: $SingleLinkAccessor<ActorIdentity>;
-    readonly storageProfiles: StorageProfile.ObjectSet;
+    readonly gatedCells: KotobaPlanningCell.ObjectSet;
+    readonly pinnedFloors: DependencyFloor.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -85,15 +94,27 @@ export namespace PipelineManifest {
     /**
      *   property status: active
      *
-     *   display name: 'SubActorPathCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly subActorPathCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubscribeReposPipelineCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly subscribeReposPipelineCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubActorCount'
+     */
+    readonly subActorCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SubscribeReposCount'
+     */
+    readonly subscribeReposCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +169,7 @@ export interface PipelineManifest extends $ObjectTypeDefinition {
     strictProps: PipelineManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PipelineManifest';
-    description: 'The actor-manifest.jsonld declaration of 16 pipelines including xrpc, cron, and subscribeRepos variants.';
+    description: 'The actor-manifest.jsonld declaration of 16 pipelines (xrpc, cron, subscribeRepos) and 7 path-based sub-actors.';
     displayName: 'Pipeline Manifest';
     icon: {
       type: 'blueprint';
@@ -157,20 +178,26 @@ export interface PipelineManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      cells: $ObjectMetadata.Link<KotobaPlanningCell, true>;
       declaringIdentity: $ObjectMetadata.Link<ActorIdentity, false>;
-      storageProfiles: $ObjectMetadata.Link<StorageProfile, true>;
+      gatedCells: $ObjectMetadata.Link<KotobaPlanningCell, true>;
+      pinnedFloors: $ObjectMetadata.Link<DependencyFloor, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +243,27 @@ export interface PipelineManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SubActorPathCount'
+       *   display name: 'OntologyVerificationState'
        */
-      subActorPathCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubscribeReposPipelineCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      subscribeReposPipelineCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubActorCount'
+       */
+      subActorCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SubscribeReposCount'
+       */
+      subscribeReposCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

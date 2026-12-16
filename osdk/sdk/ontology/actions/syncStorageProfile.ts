@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace syncStorageProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    chunkSizeBytes: {
+      displayName: 'ChunkSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,41 +53,41 @@ export namespace syncStorageProfile {
       nullable: false;
       type: 'string';
     };
-    isAppendOnly: {
-      displayName: 'IsAppendOnly';
+    isLocalAgent: {
+      displayName: 'IsLocalAgent';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    kotobaseHead: {
-      displayName: 'KotobaseHead';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    lastSyncedAt: {
-      displayName: 'LastSyncedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    profileKind: {
-      displayName: 'ProfileKind';
+    profileName: {
+      displayName: 'ProfileName';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    syncedAt: {
+      displayName: 'SyncedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
-    };
-    usesLocalDataScript: {
-      displayName: 'UsesLocalDataScript';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
     };
     validationDigest: {
       displayName: 'ValidationDigest';
@@ -86,9 +98,13 @@ export namespace syncStorageProfile {
   };
 
   /**
-   * Synchronizes the kotobase head reference and confirms append-only integrity, updating lastSyncedAt.
+   * Synchronizes the storage-profile.edn declaration with the active local-agent kagi-chunks backend.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly chunkSizeBytes: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,17 +115,17 @@ export namespace syncStorageProfile {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAppendOnly: ActionParam.PrimitiveType<'boolean'>;
+    readonly isLocalAgent: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly kotobaseHead?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastSyncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly profileName: ActionParam.PrimitiveType<'string'>;
 
-    readonly profileKind: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly syncedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly usesLocalDataScript: ActionParam.PrimitiveType<'boolean'>;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
@@ -117,7 +133,7 @@ export namespace syncStorageProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Synchronizes the kotobase head reference and confirms append-only integrity, updating lastSyncedAt.
+     * Synchronizes the storage-profile.edn declaration with the active local-agent kagi-chunks backend.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncStorageProfile.Params,
@@ -132,29 +148,31 @@ export namespace syncStorageProfile {
 }
 
 /**
- * Synchronizes the kotobase head reference and confirms append-only integrity, updating lastSyncedAt.
+ * Synchronizes the storage-profile.edn declaration with the active local-agent kagi-chunks backend.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} chunkSizeBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isAppendOnly
- * @param {ActionParam.PrimitiveType<"string">} [kotobaseHead]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSyncedAt]
- * @param {ActionParam.PrimitiveType<"string">} profileKind
+ * @param {ActionParam.PrimitiveType<"boolean">} isLocalAgent
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} profileName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [syncedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} usesLocalDataScript
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface syncStorageProfile extends ActionDefinition<syncStorageProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncStorageProfile';
-    description: 'Synchronizes the kotobase head reference and confirms append-only integrity, updating lastSyncedAt.';
+    description: 'Synchronizes the storage-profile.edn declaration with the active local-agent kagi-chunks backend.';
     displayName: 'Sync Storage Profile';
     modifiedEntities: {
       StorageProfile: {
